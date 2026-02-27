@@ -291,6 +291,8 @@ export class LocalBackend {
         return this.detectChanges(repo, params);
       case 'rename':
         return this.rename(repo, params);
+      case 'import_github':
+        return this.importGithub(params);
       // Legacy aliases for backwards compatibility
       case 'search':
         return this.query(repo, params);
@@ -1276,6 +1278,26 @@ export class LocalBackend {
       changes: allChanges,
       applied: !dry_run,
     };
+  }
+
+  private async importGithub(params: { repo: string; token?: string }): Promise<any> {
+    const { downloadAndImportIndex } = await import('../../lib/github.js');
+    const token = params.token || process.env.GITHUB_TOKEN;
+    if (!token) {
+      return { error: 'GitHub token is required. Set GITHUB_TOKEN environment variable or provide "token" parameter.' };
+    }
+
+    try {
+      const tempDir = await downloadAndImportIndex(params.repo, token);
+      await this.refreshRepos();
+      return {
+        status: 'success',
+        message: `Successfully imported ${params.repo}`,
+        tempDir,
+      };
+    } catch (err: any) {
+      return { error: err.message || 'Failed to import from GitHub' };
+    }
   }
 
   private async impact(repo: RepoHandle, params: {

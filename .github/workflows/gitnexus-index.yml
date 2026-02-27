@@ -1,0 +1,36 @@
+name: GitNexus Index
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Full history for better context
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: 'gitnexus/package-lock.json'
+
+      - name: Install GitNexus
+        run: npm install -g gitnexus
+
+      - name: Analyze Repository
+        run: gitnexus analyze . --skip-embeddings # Embeddings might be too heavy for GA, can enable if needed
+        env:
+          NODE_OPTIONS: "--max-old-space-size=4096"
+
+      - name: Upload Index Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gitnexus-index
+          path: .gitnexus/
+          retention-days: 7

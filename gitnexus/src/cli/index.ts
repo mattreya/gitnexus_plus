@@ -92,6 +92,15 @@ program
   .action(wikiCommand);
 
 program
+  .command('github-import <repo>')
+  .description('Import a GitNexus index from a GitHub Action artifact')
+  .option('--token <token>', 'GitHub Personal Access Token')
+  .action(async (repo, options) => {
+     const { githubImportCommand } = await import('./github-import.js');
+     await githubImportCommand(repo, options);
+  });
+
+program
   .command('augment <pattern>')
   .description('Augment a search pattern with knowledge graph context (used by hooks)')
   .action(augmentCommand);

@@ -207,4 +207,21 @@ Confidence: 1.0 = certain, <0.8 = fuzzy match`,
       required: ['target', 'direction'],
     },
   },
+  {
+    name: 'import_github',
+    description: `Import a GitNexus index from a GitHub Action artifact.
+
+WHEN TO USE: When you want to analyze a remote GitHub repository without cloning it locally first.
+REQUIREMENTS: The repository must have the GitNexus Index GitHub Action configured and run at least once.
+
+Downloads the latest .gitnexus index artifact and registers it locally for use with other tools.`,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        repo: { type: 'string', description: 'GitHub repository (e.g., "owner/repo")' },
+        token: { type: 'string', description: 'GitHub Personal Access Token (optional if GITHUB_TOKEN is set)' },
+      },
+      required: ['repo'],
+    },
+  },
 ];
